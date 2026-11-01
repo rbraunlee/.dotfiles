@@ -25,8 +25,9 @@ Ghostty window with a `focus` tmux session in that project. Later logins skip it
 The date is recorded inside the terminal after the session exists, allowing a
 failed terminal launch to retry. This does not close other applications.
 
-Focus uses a separate tmux server (`tmux -L focus`) with default tmux settings,
-so automatic session restoration cannot populate the focus session. Detaching
+Focus uses a separate tmux server (`tmux -L focus`) that loads your normal tmux
+config. tmux-continuum is disabled in that config, so automatic session
+restoration cannot populate the focus session. Detaching
 leaves the session alive; subsequent launches reattach. After changing projects,
 end the old session to start fresh in the selected directory.
 
@@ -43,5 +44,5 @@ its mounted-volume check and Homebrew Neovim path. Install that variant with
 
 Press **Ctrl+B**, release, then **D** to detach. The tmux session stays alive;
 `focus --now` reconnects. Running `exit` in the final pane ends the session.
-Detaching does not save across a reboot: this private server deliberately uses
-default settings and does not load tmux-resurrect or tmux-continuum.
+Detaching does not save across a reboot: this private server does not
+auto-save, because tmux-continuum is disabled.

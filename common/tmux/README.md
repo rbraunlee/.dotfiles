@@ -46,8 +46,9 @@ Unstowing leaves `~/.tmux/plugins` and saved session data intact.
 
 ## Persistence
 
-tmux-continuum restores sessions automatically and saves every five minutes;
-tmux-resurrect captures pane contents. Saved terminal output may include sensitive
+tmux-continuum is currently disabled, so sessions are neither restored nor saved
+automatically; save and restore manually with tmux-resurrect (`prefix` +
+`Ctrl-s` / `Ctrl-r`). tmux-resurrect captures pane contents. Saved terminal output may include sensitive
 text and persist locally. Keep snapshot storage private and use an appropriate
 retention policy; this package does not inspect or delete existing snapshots.
 Additional program restoration uses tmux-resurrect's conservative defaults, not

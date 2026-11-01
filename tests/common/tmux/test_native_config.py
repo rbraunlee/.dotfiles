@@ -76,9 +76,7 @@ class NativeTmuxConfig(unittest.TestCase):
 
     def test_existing_persistence_and_session_preferences_remain_effective(self):
         for name, expected in {
-            "@continuum-restore": "on",
             "@resurrect-capture-pane-contents": "on",
-            "@continuum-save-interval": "5",
             "mouse": "on",
             "base-index": "1",
             "pane-base-index": "1",
@@ -116,9 +114,9 @@ class NativeTmuxConfig(unittest.TestCase):
                 "set -g @plugin 'christoomey/vim-tmux-navigator'",
                 "set -g @plugin 'tmux-plugins/tmux-yank'",
                 "set -g @plugin 'tmux-plugins/tmux-resurrect'",
-                "set -g @plugin 'tmux-plugins/tmux-continuum'",
             ],
         )
+        self.assertIn("# set -g @plugin 'tmux-plugins/tmux-continuum'", lines)
         self.assertIn(TPM_BOOTSTRAP, lines)
         self.assertIn("# set -g prefix C-Space", lines)
 

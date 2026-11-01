@@ -23,8 +23,9 @@ command -v tmux >/dev/null || fail 'tmux is required'
 mkdir -p -- "$state"
 today=$(date +%F)
 if [[ ${1:-} == --attach ]]; then
-    # A private server avoids continuum restoring unrelated sessions here.
-    tmux -L focus -f /dev/null new-session -d -s focus -c "$project" 2>/dev/null ||
+    # A private socket keeps this session apart from the default server. It loads
+    # the normal tmux config; tmux-continuum is disabled there so nothing restores.
+    tmux -L focus new-session -d -s focus -c "$project" 2>/dev/null ||
         tmux -L focus has-session -t '=focus'
     printf '%s\n' "$today" > "$state/last-day"
     exec tmux -L focus attach-session -t '=focus'
