@@ -21,7 +21,9 @@ focus --now
 The Hyprland startup hook calls `focus --daily`. Until a project is selected,
 it does nothing. The first successful launch each local calendar day opens one
 Ghostty window with a `focus` tmux session in that project. Later logins skip it.
-`focus --now` bypasses the day check. A lock prevents simultaneous launches.
+`focus --now` bypasses the day check. Run from an interactive terminal (outside
+tmux), it attaches in that terminal instead of opening a second window; inside
+tmux or without a terminal it opens Ghostty. A lock prevents simultaneous launches.
 The date is recorded inside the terminal after the session exists, allowing a
 failed terminal launch to retry. This does not close other applications.
 

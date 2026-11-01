@@ -31,7 +31,6 @@ if [[ ${1:-} == --attach ]]; then
     exec tmux -L focus attach-session -t '=focus'
 fi
 command -v flock >/dev/null || fail 'flock is required (util-linux)'
-command -v ghostty >/dev/null || fail 'ghostty is required'
 # Hold the lock for the terminal lifetime to avoid duplicate startup windows.
 exec 9> "$state/lock"
 flock -n 9 || exit 0
@@ -40,4 +39,11 @@ if [[ ${1:---daily} == --daily && -f $state/last-day ]]; then
     [[ ${last_day:-} != "$today" ]] || exit 0
 fi
 script=$(realpath -- "$0")
+# From an interactive terminal outside tmux, attach right here. Close the lock
+# fd first so the tmux server cannot inherit it and block later launches.
+# Otherwise, e.g. at login, open a dedicated Ghostty window.
+if [[ -t 0 && -t 1 && -z ${TMUX:-} ]]; then
+    exec "$script" --attach 9>&-
+fi
+command -v ghostty >/dev/null || fail 'ghostty is required'
 ghostty -e "$script" --attach
