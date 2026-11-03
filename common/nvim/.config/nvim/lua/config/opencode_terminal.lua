@@ -1,10 +1,14 @@
--- One native terminal per editor instance; no OpenCode API or plugin dependency.
+-- Neovim terminal fallback for config.opencode_pane outside tmux; one per editor instance.
 local M = {}
 local terminal
 
 local function live()
   return terminal and vim.api.nvim_buf_is_valid(terminal)
     and vim.fn.jobwait({ vim.b[terminal].terminal_job_id or -1 }, 0)[1] == -1
+end
+
+function M.visible()
+  return live() and #vim.fn.win_findbuf(terminal) > 0
 end
 
 function M.toggle()
@@ -48,6 +52,12 @@ function M.toggle()
       terminal = vim.api.nvim_get_current_buf()
       vim.keymap.set('t', '<Esc><Esc>', [[<C-\><C-n>]],
         { buffer = terminal, desc = 'Leave OpenCode terminal input mode' })
+      -- Keep window navigation working while typing; otherwise these keys
+      -- reach OpenCode (Ctrl+h is backspace there).
+      for _, direction in ipairs({ 'h', 'j', 'k', 'l' }) do
+        vim.keymap.set('t', '<C-' .. direction .. '>', '<C-\\><C-n><C-w>' .. direction,
+          { buffer = terminal, desc = 'Leave OpenCode terminal toward ' .. direction })
+      end
     else
       vim.api.nvim_win_set_buf(0, terminal)
     end

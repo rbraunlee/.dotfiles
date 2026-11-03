@@ -28,7 +28,7 @@ is included for link integrity, not endorsed for deployment.
   `macos/scripts` package supplies `notetaker-macos`.
 
 - **`nvim`** — Neovim, Git, a compiler and the parser/language tooling listed in
-  [its README](common/nvim/.config/nvim/README.md). Optional OpenCode terminal and
+  [its README](common/nvim/.config/nvim/README.md). Optional OpenCode and
   Ollama integration require their own programs/services. Restart Neovim after
   changes. Check: `python3 -B tests/run.py common/nvim`, then native `:checkhealth`.
 - **`zsh`** — Zsh; Neovim is the default editor. Zap and Starship are optional;

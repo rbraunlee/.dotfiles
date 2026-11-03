@@ -144,6 +144,23 @@ assert(second ~= first and escape_mapping(second), 'relaunch needs its own mappi
 assert(escape_mapping(source) == nil)
 """)
 
+    def test_ctrl_hjkl_leave_terminal_input_toward_neighbouring_windows(self):
+        # Headless Neovim cannot enter terminal input mode, so check the exact mappings.
+        self.run_nvim("""
+local function mapping(buffer, lhs)
+  for _, map in ipairs(vim.api.nvim_buf_get_keymap(buffer, 't')) do
+    if map.lhs == lhs then return map end
+  end
+end
+toggle()
+local terminal = vim.api.nvim_get_current_buf()
+for _, direction in ipairs({'h', 'j', 'k', 'l'}) do
+  local map = mapping(terminal, '<C-' .. direction:upper() .. '>')
+  assert(map and map.rhs == [[<C-\\><C-N><C-W>]] .. direction, vim.inspect(map))
+  assert(mapping(source, '<C-' .. direction:upper() .. '>') == nil)
+end
+""")
+
     def test_ordinary_window_close_keeps_job_and_source_then_reopens(self):
         self.run_nvim("""
 vim.cmd.lcd(vim.fn.fnameescape(""" + repr(str(self.project)) + """))

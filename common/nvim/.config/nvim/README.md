@@ -82,35 +82,51 @@ finished, check `:Mason` or run `:MasonToolsInstall`. Node.js/npm must be availa
 to install and run Prettier. Marksman provides language features, while Prettier
 provides formatting.
 
-## OpenCode terminal
+## OpenCode
 
-Install the `opencode` executable on PATH to use the normal-mode `<leader>ot`
-(Space o t) toggle. It explicitly starts the ordinary OpenCode TUI in a right
-split, focused for input; nothing starts with the editor. Press Esc twice
-to leave terminal input mode, then `<leader>ot` to hide it and return to the
-source window. Press the toggle again to reopen the same running conversation;
-ordinary `:close` also retains the terminal. OpenCode's own exit ends the job;
-the next toggle starts a new terminal. Explicit buffer deletion or quitting
-Neovim does not retain the process. This is one terminal per editor instance:
-it stays in the invoking window's effective directory even if the editor
-changes directory later. Open another editor instance for a different project.
-The double-Esc mapping belongs only to this OpenCode terminal buffer; one Esc
-still reaches OpenCode after Neovim's normal mapping timeout, so a lone Esc
-may feel slightly delayed. `<C-\><C-n>` remains the immediate native fallback.
+Install OpenCode V2 (`opencode` on PATH) to use these mappings. Nothing starts
+with the editor.
 
-Type or paste file paths and context manually into OpenCode. Nothing sends
-buffers, selections or clipboard contents automatically. Use OpenCode's native
-agent/model selection, conversation resume and permission prompts; this launcher
-does not guarantee Plan mode or prevent permitted tools from changing files.
-The existing Ollama `<leader>oo` / `<leader>oG` and Harpoon `<leader>a` remain
-separate.
+| Key | Mode | Action |
+| --- | --- | --- |
+| `<leader>ot` | n | Open, hide or restore the OpenCode TUI |
+| `<leader>oa` | n, x | Ask OpenCode, prefilled with `@this:` (selection or cursor) |
+| `<leader>os` | n, x | Pick an opencode.nvim action or prompt |
+| `go{motion}` / `goo` | n, x / n | Send a range / the current line |
 
-For an owner-authorized live check with **synthetic content only**: open a
-scratch project, press `<leader>ot`, verify the TUI and native permission/agent
-controls, type a harmless prompt, leave input mode and hide/reopen, then exit
-OpenCode and toggle to relaunch. Confirm manual context entry and the original
-project directory after changing Neovim's cwd. Real-provider requests and TUI
-rendering are not covered by the isolated automated tests.
+**Inside tmux**, `<leader>ot` opens OpenCode in a tmux pane to the right of
+Neovim's pane, in the invoking window's effective directory, and focuses it.
+A real pane renders at native speed, and vim-tmux-navigator's Ctrl+h/j/k/l move
+between Neovim and OpenCode. Toggling again moves the pane to a background tmux
+window named `opencode`, which keeps the conversation running; the next toggle
+brings back the same pane. When OpenCode exits, its pane closes and the next
+toggle starts a new one. This is one pane per editor instance. Quitting Neovim
+leaves the pane (or its background window) running; exit OpenCode to close it.
+
+**Outside tmux**, `<leader>ot` falls back to a Neovim terminal in a right split.
+There Ctrl+h/j/k/l leave terminal input and move between windows, Esc twice
+leaves input mode, and `<C-\><C-n>` is the immediate native fallback.
+
+The other mappings come from
+[opencode.nvim](https://github.com/nickjvandyke/opencode.nvim), which talks to
+the OpenCode background service over its local HTTP API. It sends text only
+when one of these mappings is used, to the most recently updated OpenCode
+session for Neovim's current directory; start or resume that session in the TUI
+first. Contexts such as `@this`, `@buffer`, `@buffers`, `@diagnostics`,
+`@quickfix`, `@marks` and `@visible` expand to locations or contents; files are
+read from disk, so save first. If no service is running, opencode.nvim opens
+the pane without taking focus. `go` replaces the rarely used built-in
+`[count]go` (go to byte). Run `:checkhealth opencode` to check the connection.
+OpenCode's own agent/model selection and permission prompts still apply; this
+integration does not guarantee Plan mode or prevent permitted tools from
+changing files. The Ollama `<leader>oo` / `<leader>oG` and Harpoon `<leader>a`
+mappings remain separate.
+
+For an owner-authorized live check with **synthetic content only**: in tmux,
+open a scratch project, press `<leader>ot`, check Ctrl+h/l between the panes,
+hide and restore the pane, then select a line and use `<leader>oa` with a
+harmless prompt. Real-provider requests and TUI rendering are not covered by
+the isolated automated tests.
 
 ## Searching and checking behavior
 
